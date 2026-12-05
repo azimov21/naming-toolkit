@@ -1,9 +1,15 @@
 function splitWords(text) {
-    return text.split(/(?=[A-Z])|[\s_\-]+/).filter(Boolean);
+    return text
+        // HTTPServer → HTTP Server, and version2Id → version2 Id.
+        .replace(/([\p{Lu}\p{Lt}]\p{M}*)([\p{Lu}\p{Lt}]\p{M}*\p{Ll})/gu, '$1 $2')
+        .replace(/([\p{Ll}\p{Nd}]\p{M}*)([\p{Lu}\p{Lt}])/gu, '$1 $2')
+        .split(/[\s_-]+/u)
+        .filter(Boolean);
 }
 
 function capitalize(word) {
-    return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    const first = String.fromCodePoint(word.codePointAt(0));
+    return first.toUpperCase() + word.slice(first.length).toLowerCase();
 }
 
 function toSnakeCase(text) {

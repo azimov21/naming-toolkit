@@ -20,7 +20,8 @@ The style picker previews the first target in document order. It retains the ori
 ## Conversion rules
 
 - Whitespace, underscores, and hyphens separate words. Empty segments are discarded.
-- Each uppercase ASCII letter can start a word. Remaining punctuation stays in the corresponding segment.
+- Unicode lowercase letters and decimal digits can end a word before an uppercase or titlecase letter. Digits otherwise stay attached to their word, as in `version2Id` → `version2_id`.
+- A run of uppercase letters stays together until the next capitalized word, as in `HTTPServer` → `http_server`. Combining marks stay with their letters. Remaining punctuation stays within its segment.
 - `snake_case` lowercases the words and joins them with underscores. `camelCase` lowercases the first word and capitalizes subsequent words. `PascalCase` capitalizes every word. Capitalizing a word also lowercases its remaining characters.
 - A selection made entirely of separators produces an empty replacement. Select the intended identifier or phrase before converting.
 
@@ -40,8 +41,7 @@ For distribution, install Microsoft's `@vscode/vsce` with `npm install --global 
 
 ## Proposed improvements
 
-1. **Improve word splitting.** Keep common initialisms together so `HTTPServer` can become `http_server`, and define boundaries for digits and Unicode letters before adding more styles.
-2. **Explore a case-aware rename command.** Use VS Code's language-provided rename support to update references when a symbol is renamed. This workflow depends on the active language's rename provider.
+**Explore a case-aware rename command.** Use VS Code's language-provided rename support to update references when a symbol is renamed. This workflow depends on the active language's rename provider.
 
 ## Original project brief
 

@@ -26,10 +26,12 @@ To apply a style immediately, use **Convert to snake_case**, **Convert to camelC
 | `user profile` | `user_profile` | `userProfile` | `UserProfile` |
 | `test-variable` | `test_variable` | `testVariable` | `TestVariable` |
 | `DatabaseConnection` | `database_connection` | `databaseConnection` | `DatabaseConnection` |
+| `HTTPServer` | `http_server` | `httpServer` | `HttpServer` |
+| `ИмяПользователя` | `имя_пользователя` | `имяПользователя` | `ИмяПользователя` |
 
 Each selection is converted separately. At an empty cursor, VS Code identifies the word to convert. Cursors without a word are skipped, and an explicit selection takes precedence over an overlapping word inferred from a cursor. Undo reverts the entire batch in one step.
 
-Whitespace, including line breaks, acts as a word separator within a selection. Consecutive uppercase ASCII letters split individually. For example, `HTTPServer` becomes `h_t_t_p_server` in `snake_case`. To rename a symbol and update references where your language supports it, use VS Code's **Rename Symbol** command.
+Whitespace, including line breaks, acts as a word separator within a selection. Initialisms stay together as words and follow the capitalization rules of the selected style. To rename a symbol and update references where your language supports it, use VS Code's **Rename Symbol** command.
 
 ## Development
 
