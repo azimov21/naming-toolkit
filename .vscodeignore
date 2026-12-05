@@ -1,7 +1,6 @@
 .vscode/**
+docs/**
+test/**
 .gitignore
 .vscodeignore
-node_modules/
-**/*.map
-**/*.ts
-!**/extension.js
+**/*.vsix

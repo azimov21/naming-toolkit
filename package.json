@@ -1,7 +1,7 @@
 {
   "name": "case-converter",
   "displayName": "Case Converter",
-  "description": "Case Converter - VS Code extension for text case transformation",
+  "description": "Convert selected text to snake_case, camelCase, or PascalCase in VS Code.",
   "version": "1.0.0",
   "publisher": "azimov21",
   "engines": {
@@ -15,7 +15,7 @@
     "onCommand:case-converter.toCamelCase",
     "onCommand:case-converter.toPascalCase"
   ],
-  "main": "./extension.js",
+  "main": "./src/extension.js",
   "contributes": {
     "commands": [
       {
@@ -54,21 +54,14 @@
   },
   "license": "MIT",
   "scripts": {
-    "vscode:prepublish": "echo 'Prepublish'",
-    "compile": "echo 'No compilation needed'",
-    "watch": "echo 'No watch needed'",
-    "pretest": "npm run compile",
-    "test": "echo 'No tests'",
-    "package": "vsce package"
-  },
-  "devDependencies": {
-    "@types/vscode": "^1.60.0"
+    "test": "node --test",
+    "package": "vsce package --githubBranch main"
   },
   "keywords": [],
   "author": "azimov21",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/azimov21/Case-Converter#/issues"
+    "url": "https://github.com/azimov21/Case-Converter/issues"
   },
   "homepage": "https://github.com/azimov21/Case-Converter#readme"
 }
