@@ -1,12 +1,15 @@
-# Case Converter
+# Naming Toolkit
 
-Convert several identifiers or phrases at once to `snake_case`, `camelCase`, or `PascalCase` in desktop Visual Studio Code 1.60 or later.
+Convert selected text, rename JavaScript and TypeScript symbols across files, and convert JSON keys to `snake_case`, `camelCase`, or `PascalCase`. Naming Toolkit runs in desktop Visual Studio Code 1.60 or later.
+
+Originally called **Case Converter**. The extension ID is `azimov21.case-converter`, and existing `case-converter.*` command IDs still work.
 
 ## Install
 
 If a `.vsix` is available on the [GitHub Releases page](https://github.com/azimov21/Case-Converter/releases), download it. You can also build one from this checkout.
 
 ```sh
+npm ci
 npm install --global @vscode/vsce
 npm run package
 ```
@@ -17,7 +20,7 @@ In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, 
 
 1. Select the text you want to convert or place a cursor on a word. Use multiple selections or cursors to convert several items at once.
 2. Open the editor context menu or the Command Palette.
-3. Run **Case Converter: Convert Case...** to preview the available styles for the first target in the document. Pick a style to apply it to every target.
+3. Run **Naming Toolkit: Convert Case...** to preview the available styles for the first target in the document. Pick a style to apply it to every target.
 
 To apply a style immediately, use **Convert to snake_case**, **Convert to camelCase**, or **Convert to PascalCase**.
 
@@ -36,13 +39,21 @@ Whitespace, including line breaks, acts as a word separator within a selection. 
 ## Rename a JavaScript or TypeScript symbol
 
 1. Open a workspace and place one cursor on a code identifier in a JS, JSX, TS, or TSX file.
-2. Run **Case Converter: Rename Symbol to Case...** and choose the new spelling.
+2. Run **Naming Toolkit: Rename Symbol to Case...** and choose the new spelling.
 3. Review the first file's diff. Select another affected file to open its diff, then choose **Apply Rename**. Press Escape to cancel.
 
 The language service identifies references, including imports and calls in other files. The preview covers workspace text edits. If an affected document changes during review, run the command again for a fresh preview.
 
+## Convert JSON keys
+
+1. Open a JSON or JSONC document, or select a complete JSON object or array in another file.
+2. Run **Naming Toolkit: Convert JSON Keys...** and choose a style.
+3. Review the diff, then choose **Apply Key Changes**. Press Escape to cancel.
+
+The command converts keys recursively, including objects inside arrays. It preserves values, whitespace, and key order, along with comments and trailing commas in JSONC files. For example, `{"user_id":42,"display_name":"demo_user"}` becomes `{"userId":42,"displayName":"demo_user"}`. If two keys within the same object would produce the same name, the command reports the path and leaves the document intact.
+
 ## Development
 
-Run `npm test` to check the conversion rules. See the [development guide](docs/development.md) for the architecture, local debugging, and feature proposals.
+Run `npm ci` and `npm test`. See the [development guide](docs/development.md) for the architecture, debugging, and packaging.
 
 Created by [Denis Maslov](https://github.com/azimov21). Licensed under the [MIT License](LICENSE).

@@ -1,7 +1,7 @@
 {
   "name": "case-converter",
-  "displayName": "Case Converter",
-  "description": "Convert multiple selections or words under cursors to snake_case, camelCase, or PascalCase.",
+  "displayName": "Naming Toolkit",
+  "description": "Convert text case, rename JavaScript and TypeScript symbols, and transform JSON keys with reviewable diffs.",
   "version": "1.0.0",
   "publisher": "azimov21",
   "engines": {
@@ -24,29 +24,32 @@
       {
         "command": "case-converter.convertJsonKeys",
         "title": "Convert JSON Keys...",
-        "category": "Case Converter"
+        "category": "Naming Toolkit"
       },
       {
         "command": "case-converter.renameSymbol",
         "title": "Rename Symbol to Case...",
-        "category": "Case Converter"
+        "category": "Naming Toolkit"
       },
       {
         "command": "case-converter.chooseStyle",
         "title": "Convert Case...",
-        "category": "Case Converter"
+        "category": "Naming Toolkit"
       },
       {
         "command": "case-converter.toSnakeCase",
-        "title": "Convert to snake_case"
+        "title": "Convert to snake_case",
+        "category": "Naming Toolkit"
       },
       {
         "command": "case-converter.toCamelCase",
-        "title": "Convert to camelCase"
+        "title": "Convert to camelCase",
+        "category": "Naming Toolkit"
       },
       {
         "command": "case-converter.toPascalCase",
-        "title": "Convert to PascalCase"
+        "title": "Convert to PascalCase",
+        "category": "Naming Toolkit"
       }
     ],
     "menus": {

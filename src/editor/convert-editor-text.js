@@ -20,7 +20,7 @@ async function convertEditorText(window, styles) {
 
     const ranges = collectTargets(editor);
     if (!ranges) {
-        window.showWarningMessage('Case Converter cannot convert overlapping selections.');
+        window.showWarningMessage('Naming Toolkit cannot convert overlapping selections.');
         return;
     }
     if (ranges.length === 0) {
@@ -35,7 +35,7 @@ async function convertEditorText(window, styles) {
         const choice = await showStylePicker(window, styles, sample, ranges.length);
         if (!choice) return;
         if (window.activeTextEditor !== editor || editor.document.version !== version) {
-            window.showWarningMessage('The editor changed. Run Case Converter again.');
+            window.showWarningMessage('The editor changed. Run Convert Case again.');
             return;
         }
         style = choice.style;
@@ -55,7 +55,7 @@ async function convertEditorText(window, styles) {
     const applied = await editor.edit(builder => {
         for (const { range, replacement } of edits) builder.replace(range, replacement);
     });
-    if (!applied) window.showErrorMessage('Case Converter could not apply the edits.');
+    if (!applied) window.showErrorMessage('Naming Toolkit could not apply the edits.');
 }
 
 module.exports = { convertEditorText };

@@ -98,7 +98,7 @@ function registerRename(vscode, context, styles, review) {
         try {
             await rename();
         } catch (error) {
-            vscode.window.showErrorMessage(`Case Converter: ${error.message}`);
+            vscode.window.showErrorMessage(`Naming Toolkit: ${error.message}`);
         }
     }));
 }

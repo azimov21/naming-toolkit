@@ -1,4 +1,4 @@
-# Developing Case Converter
+# Developing Naming Toolkit
 
 ## Project layout
 
@@ -9,8 +9,11 @@
 | [`src/editor/conversion-targets.js`](../src/editor/conversion-targets.js) | Resolves selections and words under cursors to distinct, non-overlapping ranges. |
 | [`src/editor/convert-editor-text.js`](../src/editor/convert-editor-text.js) | Converts the target ranges, applies their replacements in one edit, and reports rejected edits. |
 | [`src/editor/rename-symbol.js`](../src/editor/rename-symbol.js) | Requests JS/TS rename edits, builds per-file diffs, and applies the reviewed text edits. |
+| [`src/editor/convert-json-keys.js`](../src/editor/convert-json-keys.js) | Resolves a document or selection, previews the changed keys, and applies them in one workspace edit. |
+| [`src/editor/diff-preview.js`](../src/editor/diff-preview.js) | Shows read-only before-and-after snapshots and collects confirmation. |
 | [`src/core/case-conversion.js`](../src/core/case-conversion.js) | Splits text into words and joins them in the requested style. The converter functions take and return strings and can run in Node.js. |
-| [`test/`](../test/) | Checks conversion rules and target resolution with Node's built-in test runner. |
+| [`src/core/json-key-conversion.js`](../src/core/json-key-conversion.js) | Parses JSON and JSONC with `jsonc-parser`, validates collisions per object, and plans edits to key tokens. |
+| [`test/`](../test/) | Checks conversion rules, target resolution, and editor command flows with Node's built-in test runner. |
 
 VS Code loads the extension when one of its commands is first invoked. Keep the explicit `onCommand` activation events while the manifest targets VS Code 1.60. Command contributions can trigger activation automatically starting in VS Code 1.74. [VS Code activation events](https://code.visualstudio.com/api/references/activation-events#oncommand)
 
@@ -28,7 +31,7 @@ The style picker previews the first target in document order. It retains the ori
 
 ## Test and package
 
-Use Node.js 22 or later for local tooling. From the project root, run `npm test`. No dependency installation is needed for the tests.
+Use Node.js 22 or later for local tooling. From the project root, run `npm ci` to install the locked parser dependency, then run `npm test`.
 
 To smoke-test in VS Code, run this from the project root with the `code` command on your `PATH`.
 
@@ -38,12 +41,16 @@ code --new-window --extensionDevelopmentPath="."
 
 In the Extension Development Host, type `UserProfile` and `AccountName` on separate lines. Select the first name and place a second cursor inside the other name. Run **Convert to snake_case** and check for `user_profile` and `account_name`. Undo once to restore both names. Try a cursor on a blank line and check that the command leaves the text intact.
 
-For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The command derives the `.vsix` filename from the name and version in `package.json`. The packaging rules exclude tests and developer documentation. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The `.vsix` filename still starts with `case-converter` because the manifest preserves the extension ID and command IDs for upgrades and existing keybindings. The package includes `jsonc-parser` and excludes tests and developer documentation. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
 
 ## Symbol rename checks
 
 Open a JS or TS workspace with an exported `fetch_user_profile` function and a second file that imports and calls it. Place the cursor on the declaration, run **Rename Symbol to Case...**, choose `camelCase`, and inspect both file diffs. Cancel once and check that both files still contain the original spelling. Repeat and apply. Add a same-named local in an unrelated scope to verify that the rename keeps it intact.
 
+## JSON key conversion checks
+
+In a JSONC file, convert a nested object with a comment, a trailing comma, and a string value containing an underscore. Check that the diff changes only the keys. Try applying the change, undoing it, and cancelling a second preview. Run the command on an object containing `user_id` and `userId` and confirm that the conflict prevents changes.
+
 ## Original project brief
 
-The project began as a coursework extension by Denis Maslov (group M3101). The assignment called for three output styles, several input formats, the editor context menu and Command Palette, the official VS Code API, and support for VS Code 1.60 or later. It also specified responsive edits, editor stability, language-independent text conversion, and no external runtime dependencies. The [original Russian brief](archive/original-project-brief.ru.docx) is archived here for reference.
+Denis Maslov (group M3101) started the project as a coursework extension called Case Converter. The [original Russian brief](archive/original-project-brief.ru.docx) records the assignment for that first version.
