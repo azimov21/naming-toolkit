@@ -11,6 +11,7 @@
     "Formatters"
   ],
   "activationEvents": [
+    "onCommand:case-converter.convertJsonKeys",
     "onCommand:case-converter.renameSymbol",
     "onCommand:case-converter.chooseStyle",
     "onCommand:case-converter.toSnakeCase",
@@ -20,6 +21,11 @@
   "main": "./src/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "case-converter.convertJsonKeys",
+        "title": "Convert JSON Keys...",
+        "category": "Case Converter"
+      },
       {
         "command": "case-converter.renameSymbol",
         "title": "Rename Symbol to Case...",
@@ -45,6 +51,11 @@
     ],
     "menus": {
       "editor/context": [
+        {
+          "command": "case-converter.convertJsonKeys",
+          "when": "!editorReadonly && editorLangId =~ /^jsonc?$/",
+          "group": "case-converter@5"
+        },
         {
           "command": "case-converter.renameSymbol",
           "when": "!editorReadonly && editorLangId =~ /^(javascript|typescript)(react)?$/",
@@ -85,5 +96,8 @@
   "bugs": {
     "url": "https://github.com/azimov21/Case-Converter/issues"
   },
-  "homepage": "https://github.com/azimov21/Case-Converter#readme"
+  "homepage": "https://github.com/azimov21/Case-Converter#readme",
+  "dependencies": {
+    "jsonc-parser": "3.3.1"
+  }
 }

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { toCamelCase, toPascalCase } = require('../src/core/case-conversion');
 const { registerRename, nameChoices, previewText } = require('../src/editor/rename-symbol');
+const { createDiffPreview } = require('../src/editor/diff-preview');
 
 const styles = [
     { label: 'camelCase', convert: toCamelCase },
@@ -46,7 +47,7 @@ function setup(review) {
     const errors = [];
     let provider;
     let run;
-    registerRename({
+    const vscode = {
         WorkspaceEdit: Map,
         window: {
             activeTextEditor: { document: declaration, selections: [{}], selection: { active: 5 } },
@@ -73,7 +74,9 @@ function setup(review) {
                 shown.push(args.slice(0, 2).map(uri => provider.provideTextDocumentContent(uri)));
             }
         }
-    }, { subscriptions: [] }, styles);
+    };
+    const context = { subscriptions: [] };
+    registerRename(vscode, context, styles, createDiffPreview(vscode, context));
     return { run, shown, applied, errors, edits };
 }
 

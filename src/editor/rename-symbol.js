@@ -1,5 +1,4 @@
 const languages = new Set(['javascript', 'javascriptreact', 'typescript', 'typescriptreact']);
-const previewScheme = 'case-converter-rename';
 const identifier = /^#?[$_\p{ID_Start}][$\u200c\u200d\p{ID_Continue}]*$/u;
 const reserved = new Set('await break case catch class const continue debugger default delete do else enum export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var void while with yield'.split(' '));
 
@@ -33,43 +32,7 @@ function previewText(document, edits) {
     return parts.join('');
 }
 
-function registerRename(vscode, context, styles) {
-    const previews = new Map();
-    let nextPreview = 0;
-    context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(previewScheme, {
-        provideTextDocumentContent: uri => previews.get(uri.toString())
-    }));
-
-    async function review(files, title) {
-        const previewUris = [];
-        try {
-            for (const file of files) {
-                file.diff = [file.before, file.after].map(text => {
-                    const uri = file.document.uri.with({ scheme: previewScheme, query: String(nextPreview++) });
-                    previews.set(uri.toString(), text);
-                    previewUris.push(uri);
-                    return uri;
-                });
-            }
-            const openDiff = file => vscode.commands.executeCommand('vscode.diff', ...file.diff, `${file.label} · ${title}`);
-            await openDiff(files[0]);
-
-            const apply = { label: 'Apply Rename', description: `${files.length} affected file(s)` };
-            const items = [apply, ...files.map(file => ({ label: file.label, description: 'Open diff', file }))];
-            for (;;) {
-                const choice = await vscode.window.showQuickPick(items, {
-                    title,
-                    placeHolder: 'Review file diffs, then apply the rename. Escape cancels.',
-                    ignoreFocusOut: true
-                });
-                if (!choice || choice === apply) return choice === apply;
-                await openDiff(choice.file);
-            }
-        } finally {
-            for (const uri of previewUris) previews.delete(uri.toString());
-        }
-    }
-
+function registerRename(vscode, context, styles, review) {
     async function rename() {
         const { window, workspace, commands } = vscode;
         const editor = window.activeTextEditor;
@@ -121,10 +84,10 @@ function registerRename(vscode, context, styles) {
             const before = target.getText();
             const after = previewText(target, edits);
             if (before === after) continue;
-            files.push({ document: target, version: target.version, label: workspace.asRelativePath(uri), before, after });
+            files.push({ uri, document: target, version: target.version, label: workspace.asRelativePath(uri), before, after });
             approved.set(uri, edits);
         }
-        if (!files.length || !await review(files, `${original} → ${choice.name}`)) return;
+        if (!files.length || !await review(files, `${original} → ${choice.name}`, 'Apply Rename')) return;
         if (files.some(file => file.document.isClosed || file.document.version !== file.version)) {
             throw new Error('An affected file changed after the preview. Run the rename again.');
         }
