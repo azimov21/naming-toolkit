@@ -1,18 +1,16 @@
 const vscode = require('vscode');
 const { toSnakeCase, toCamelCase, toPascalCase } = require('./core/case-conversion');
-const { convertSelection } = require('./editor/convert-selection');
+const { convertEditorText } = require('./editor/convert-editor-text');
 
 const commands = [
-    ['case-converter.toSnakeCase', 'snake', toSnakeCase],
-    ['case-converter.toCamelCase', 'camel', toCamelCase],
-    ['case-converter.toPascalCase', 'pascal', toPascalCase]
+    { id: 'case-converter.toSnakeCase', label: 'snake_case', convert: toSnakeCase },
+    { id: 'case-converter.toCamelCase', label: 'camelCase', convert: toCamelCase },
+    { id: 'case-converter.toPascalCase', label: 'PascalCase', convert: toPascalCase }
 ];
 
 function activate(context) {
-    for (const [command, label, convert] of commands) {
-        const registration = vscode.commands.registerCommand(command, () => {
-            return convertSelection(convert, label);
-        });
+    for (const style of commands) {
+        const registration = vscode.commands.registerCommand(style.id, () => convertEditorText(style));
         context.subscriptions.push(registration);
     }
 }

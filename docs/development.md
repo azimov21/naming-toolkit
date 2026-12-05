@@ -6,13 +6,14 @@
 | --- | --- |
 | [`package.json`](../package.json) | Declares the VS Code commands, editor context menu, activation events, and entry point. |
 | [`src/extension.js`](../src/extension.js) | Registers each command with its converter and adds the registrations to the extension's disposables. |
-| [`src/editor/convert-selection.js`](../src/editor/convert-selection.js) | Reads the active editor's primary selection, applies its replacement, and reports the result. |
+| [`src/editor/conversion-targets.js`](../src/editor/conversion-targets.js) | Resolves selections and words under cursors to distinct, non-overlapping ranges. |
+| [`src/editor/convert-editor-text.js`](../src/editor/convert-editor-text.js) | Converts the target ranges, applies their replacements in one edit, and reports rejected edits. |
 | [`src/core/case-conversion.js`](../src/core/case-conversion.js) | Splits text into words and joins them in the requested style. The converter functions take and return strings and can run in Node.js. |
-| [`test/case-conversion.test.js`](../test/case-conversion.test.js) | Checks examples and boundary cases with Node's built-in test runner. |
+| [`test/`](../test/) | Checks conversion rules and target resolution with Node's built-in test runner. |
 
 VS Code loads the extension when one of its commands is first invoked. Keep the explicit `onCommand` activation events while the manifest targets VS Code 1.60. Command contributions can trigger activation automatically starting in VS Code 1.74. [VS Code activation events](https://code.visualstudio.com/api/references/activation-events#oncommand)
 
-Each command hands a converter function to the editor handler. The handler applies one edit and checks the result returned by `TextEditor.edit` before reporting success. The conversion logic has no runtime dependencies outside JavaScript. The VS Code API is provided by the extension host.
+Each command hands a conversion style to the editor handler. The handler gives explicit selections precedence over inferred words, skips results identical to their inputs, and checks whether `TextEditor.edit` applied the batch. Distinct overlapping explicit selections are rejected so a command cannot apply competing replacements. The VS Code API is provided by the extension host. [VS Code `TextEditor` API](https://code.visualstudio.com/api/references/vscode-api#TextEditor)
 
 ## Conversion rules
 
@@ -31,15 +32,14 @@ To smoke-test in VS Code, run this from the project root with the `code` command
 code --new-window --extensionDevelopmentPath="."
 ```
 
-In the Extension Development Host, open a text editor, select `UserProfile`, and run **Convert to snake_case** from the Command Palette. Check that the result is `user_profile`, then undo it. Repeat with the editor context menu. Invoke a command with an empty selection and check that the document remains unchanged.
+In the Extension Development Host, type `UserProfile` and `AccountName` on separate lines. Select the first name and place a second cursor inside the other name. Run **Convert to snake_case** and check for `user_profile` and `account_name`. Undo once to restore both names. Try a cursor on a blank line and check that the command leaves the text intact.
 
 For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The command derives the `.vsix` filename from the name and version in `package.json`. The packaging rules exclude tests and developer documentation. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
 
 ## Proposed improvements
 
-1. **Convert all selections and identifiers under cursors.** Resolve one range per selection or caret, deduplicate identical ranges, and apply the replacements in one edit so a single Undo restores them. This is most useful when converting several JSON keys or payload fields to the conventions of a different codebase.
-2. **Add a style picker with a preview and improve word splitting.** Show the result for the first selected item while the user chooses the style. Keep common initialisms together so `HTTPServer` can become `http_server`, and define boundaries for digits and Unicode letters before adding more styles.
-3. **Explore a case-aware rename command.** Use VS Code's language-provided rename support to update references when a symbol is renamed. This workflow depends on the active language's rename provider.
+1. **Add a style picker with a preview and improve word splitting.** Show the result for the first target while the user chooses the style. Keep common initialisms together so `HTTPServer` can become `http_server`, and define boundaries for digits and Unicode letters before adding more styles.
+2. **Explore a case-aware rename command.** Use VS Code's language-provided rename support to update references when a symbol is renamed. This workflow depends on the active language's rename provider.
 
 ## Original project brief
 

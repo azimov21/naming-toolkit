@@ -1,7 +1,7 @@
 {
   "name": "case-converter",
   "displayName": "Case Converter",
-  "description": "Convert selected text to snake_case, camelCase, or PascalCase in VS Code.",
+  "description": "Convert multiple selections or words under cursors to snake_case, camelCase, or PascalCase.",
   "version": "1.0.0",
   "publisher": "azimov21",
   "engines": {
