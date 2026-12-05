@@ -86,7 +86,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/azimov21/Case-Converter"
+    "url": "https://github.com/azimov21/case-converter"
   },
   "license": "MIT",
   "scripts": {
@@ -97,9 +97,9 @@
   "author": "azimov21",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/azimov21/Case-Converter/issues"
+    "url": "https://github.com/azimov21/case-converter/issues"
   },
-  "homepage": "https://github.com/azimov21/Case-Converter#readme",
+  "homepage": "https://github.com/azimov21/case-converter#readme",
   "dependencies": {
     "jsonc-parser": "3.3.1"
   }
