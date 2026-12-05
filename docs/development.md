@@ -51,6 +51,8 @@ The [CI workflow](../.github/workflows/ci.yml) runs `npm ci`, `npm test`, and `n
 
 Open a JS or TS workspace with an exported `fetch_user_profile` function and a second file that imports and calls it. Place the cursor on the declaration, run **Rename Symbol to Case...**, choose `camelCase`, and inspect both file diffs. Cancel once and check that both files still contain the original spelling. Repeat and apply. Add a same-named local in an unrelated scope to verify that the rename keeps it intact.
 
+For preferred-style renaming, set `naming-toolkit.preferredRenameCase` in the workspace. Run **Rename Symbol to Preferred Case** and verify that it goes directly to the diffs. Try another workspace or workspace folder with a different value and confirm the command uses the setting for the file being edited.
+
 ## JSON key conversion checks
 
 In a nested JSON document, place the cursor inside a child object and run **Convert JSON Object at Cursor...**. Verify that **This object only** leaves descendant keys intact and **Include nested objects** changes keys throughout the chosen subtree. Siblings and ancestors stay unchanged in both modes.

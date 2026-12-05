@@ -2,14 +2,14 @@ const languages = new Set(['javascript', 'javascriptreact', 'typescript', 'types
 const identifier = /^#?[$_\p{ID_Start}][$\u200c\u200d\p{ID_Continue}]*$/u;
 const reserved = new Set('await break case catch class const continue debugger default delete do else enum export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var void while with yield'.split(' '));
 
-function nameChoices(original, styles) {
+function nameChoices(original, styles, includeUnchanged = false) {
     if (!identifier.test(original)) return [];
     const [, prefix, body, suffix] = /^(#?[$_]*)(.*?)([$_]*)$/u.exec(original);
     if (!body) return [];
 
     return styles.flatMap(style => {
         const name = prefix + style.convert(body) + suffix;
-        if (name === original || !identifier.test(name) || reserved.has(name)) return [];
+        if ((!includeUnchanged && name === original) || !identifier.test(name) || reserved.has(name)) return [];
         return [{ label: style.label, description: name, name }];
     });
 }
@@ -33,7 +33,7 @@ function previewText(document, edits) {
 }
 
 function registerRename(vscode, context, styles, review) {
-    async function rename() {
+    async function rename(usePreferredStyle) {
         const { window, workspace, commands } = vscode;
         const editor = window.activeTextEditor;
         if (!editor || !languages.has(editor.document.languageId) || !workspace.getWorkspaceFolder(editor.document.uri)) {
@@ -59,13 +59,26 @@ function registerRename(vscode, context, styles, review) {
         if (beforeName === afterName && /["'`]/.test(beforeName)) {
             throw new Error('Choose a code identifier outside quotes.');
         }
-        const choices = nameChoices(original, styles);
-        if (!choices.length) {
-            window.showInformationMessage('No valid alternative case styles for this symbol.');
-            return;
+        let choice;
+        if (usePreferredStyle) {
+            const preferred = workspace.getConfiguration('naming-toolkit', document.uri).get('preferredRenameCase');
+            const style = styles.find(candidate => candidate.label === preferred);
+            if (!style) throw new Error('Choose a supported Preferred Rename Case in Naming Toolkit settings.');
+            [choice] = nameChoices(original, [style], true);
+            if (!choice) throw new Error(`The preferred style ${style.label} does not produce a valid name for this symbol.`);
+            if (choice.name === original) {
+                window.showInformationMessage(`The symbol is already in ${style.label}.`);
+                return;
+            }
+        } else {
+            const choices = nameChoices(original, styles);
+            if (!choices.length) {
+                window.showInformationMessage('No valid alternative case styles for this symbol.');
+                return;
+            }
+            choice = await window.showQuickPick(choices, { placeHolder: `Choose a style for ${original}` });
+            if (!choice) return;
         }
-        const choice = await window.showQuickPick(choices, { placeHolder: `Choose a style for ${original}` });
-        if (!choice) return;
         if (document.isClosed || document.version !== version) throw new Error('The source file changed. Run the rename again.');
 
         const versions = new Map(workspace.textDocuments.map(doc => [doc.uri.toString(), doc.version]));
@@ -94,13 +107,18 @@ function registerRename(vscode, context, styles, review) {
         if (!await workspace.applyEdit(approved)) throw new Error('VS Code could not apply the rename.');
     }
 
-    context.subscriptions.push(vscode.commands.registerCommand('naming-toolkit.renameSymbol', async () => {
-        try {
-            await rename();
-        } catch (error) {
-            vscode.window.showErrorMessage(`Naming Toolkit: ${error.message}`);
-        }
-    }));
+    for (const [command, usePreferredStyle] of [
+        ['naming-toolkit.renameSymbol', false],
+        ['naming-toolkit.renameSymbolToPreferredCase', true]
+    ]) {
+        context.subscriptions.push(vscode.commands.registerCommand(command, async () => {
+            try {
+                await rename(usePreferredStyle);
+            } catch (error) {
+                vscode.window.showErrorMessage(`Naming Toolkit: ${error.message}`);
+            }
+        }));
+    }
 }
 
 module.exports = { registerRename, nameChoices, previewText };
