@@ -12,6 +12,7 @@
   ],
   "activationEvents": [
     "onCommand:naming-toolkit.convertJsonKeys",
+    "onCommand:naming-toolkit.convertJsonObjectAtCursor",
     "onCommand:naming-toolkit.renameSymbol",
     "onCommand:naming-toolkit.chooseStyle",
     "onCommand:naming-toolkit.toSnakeCase",
@@ -24,6 +25,11 @@
       {
         "command": "naming-toolkit.convertJsonKeys",
         "title": "Convert JSON Keys...",
+        "category": "Naming Toolkit"
+      },
+      {
+        "command": "naming-toolkit.convertJsonObjectAtCursor",
+        "title": "Convert JSON Object at Cursor...",
         "category": "Naming Toolkit"
       },
       {
@@ -60,6 +66,11 @@
           "group": "naming-toolkit@5"
         },
         {
+          "command": "naming-toolkit.convertJsonObjectAtCursor",
+          "when": "!editorReadonly && editorLangId =~ /^jsonc?$/",
+          "group": "naming-toolkit@6"
+        },
+        {
           "command": "naming-toolkit.renameSymbol",
           "when": "!editorReadonly && editorLangId =~ /^(javascript|typescript)(react)?$/",
           "group": "naming-toolkit@4"
@@ -86,7 +97,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/azimov21/case-converter"
+    "url": "https://github.com/azimov21/naming-toolkit"
   },
   "license": "MIT",
   "scripts": {
@@ -97,9 +108,9 @@
   "author": "azimov21",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/azimov21/case-converter/issues"
+    "url": "https://github.com/azimov21/naming-toolkit/issues"
   },
-  "homepage": "https://github.com/azimov21/case-converter#readme",
+  "homepage": "https://github.com/azimov21/naming-toolkit#readme",
   "dependencies": {
     "jsonc-parser": "3.3.1"
   },

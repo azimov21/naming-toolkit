@@ -4,7 +4,7 @@ Convert selected text, rename JavaScript and TypeScript symbols across files, an
 
 ## Install
 
-If a `.vsix` is available on the [GitHub Releases page](https://github.com/azimov21/Case-Converter/releases), download it. You can also build one from this checkout.
+If a `.vsix` is available on the [GitHub Releases page](https://github.com/azimov21/naming-toolkit/releases), download it. You can also build one from this checkout.
 
 ```sh
 npm ci
@@ -52,6 +52,8 @@ The language service identifies references, including imports and calls in other
 3. Review the diff, then choose **Apply Key Changes**. Press Escape to cancel.
 
 The command converts keys recursively, including objects inside arrays. It preserves values, whitespace, and key order, along with comments and trailing commas in JSONC files. For example, `{"user_id":42,"display_name":"demo_user"}` becomes `{"userId":42,"displayName":"demo_user"}`. If two keys within the same object would produce the same name, the command reports the path and leaves the document intact.
+
+To convert a single object in a JSON or JSONC document, place the cursor inside it and run **Naming Toolkit: Convert JSON Object at Cursor...**. Choose **This object only** to update its immediate keys or **Include nested objects** to update keys throughout its subtree. The nearest enclosing object is the target, including an object inside an array. Review the diff before applying.
 
 ## Development
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Convert the nearest enclosing JSON or JSONC object at the cursor, with a choice between immediate keys and nested objects.
+
 ## 2.0.0
 
 ### Added
