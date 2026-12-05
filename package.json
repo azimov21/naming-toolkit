@@ -11,6 +11,7 @@
     "Formatters"
   ],
   "activationEvents": [
+    "onCommand:case-converter.renameSymbol",
     "onCommand:case-converter.chooseStyle",
     "onCommand:case-converter.toSnakeCase",
     "onCommand:case-converter.toCamelCase",
@@ -19,6 +20,11 @@
   "main": "./src/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "case-converter.renameSymbol",
+        "title": "Rename Symbol to Case...",
+        "category": "Case Converter"
+      },
       {
         "command": "case-converter.chooseStyle",
         "title": "Convert Case...",
@@ -39,6 +45,11 @@
     ],
     "menus": {
       "editor/context": [
+        {
+          "command": "case-converter.renameSymbol",
+          "when": "!editorReadonly && editorLangId =~ /^(javascript|typescript)(react)?$/",
+          "group": "case-converter@4"
+        },
         {
           "command": "case-converter.chooseStyle",
           "when": "!editorReadonly",

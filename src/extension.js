@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 const { toSnakeCase, toCamelCase, toPascalCase } = require('./core/case-conversion');
 const { convertEditorText } = require('./editor/convert-editor-text');
+const { registerRename } = require('./editor/rename-symbol');
 
 const styles = [
     { id: 'case-converter.toSnakeCase', label: 'snake_case', convert: toSnakeCase },
@@ -9,6 +10,7 @@ const styles = [
 ];
 
 function activate(context) {
+    registerRename(vscode, context, styles);
     for (const style of styles) {
         const registration = vscode.commands.registerCommand(style.id, () => convertEditorText(vscode.window, [style]));
         context.subscriptions.push(registration);

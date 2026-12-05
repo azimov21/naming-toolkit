@@ -8,6 +8,7 @@
 | [`src/extension.js`](../src/extension.js) | Registers each command with its converter and adds the registrations to the extension's disposables. |
 | [`src/editor/conversion-targets.js`](../src/editor/conversion-targets.js) | Resolves selections and words under cursors to distinct, non-overlapping ranges. |
 | [`src/editor/convert-editor-text.js`](../src/editor/convert-editor-text.js) | Converts the target ranges, applies their replacements in one edit, and reports rejected edits. |
+| [`src/editor/rename-symbol.js`](../src/editor/rename-symbol.js) | Requests JS/TS rename edits, builds per-file diffs, and applies the reviewed text edits. |
 | [`src/core/case-conversion.js`](../src/core/case-conversion.js) | Splits text into words and joins them in the requested style. The converter functions take and return strings and can run in Node.js. |
 | [`test/`](../test/) | Checks conversion rules and target resolution with Node's built-in test runner. |
 
@@ -39,9 +40,9 @@ In the Extension Development Host, type `UserProfile` and `AccountName` on separ
 
 For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The command derives the `.vsix` filename from the name and version in `package.json`. The packaging rules exclude tests and developer documentation. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
 
-## Proposed improvements
+## Symbol rename checks
 
-**Explore a case-aware rename command.** Use VS Code's language-provided rename support to update references when a symbol is renamed. This workflow depends on the active language's rename provider.
+Open a JS or TS workspace with an exported `fetch_user_profile` function and a second file that imports and calls it. Place the cursor on the declaration, run **Rename Symbol to Case...**, choose `camelCase`, and inspect both file diffs. Cancel once and check that both files still contain the original spelling. Repeat and apply. Add a same-named local in an unrelated scope to verify that the rename keeps it intact.
 
 ## Original project brief
 
