@@ -45,6 +45,16 @@ Whitespace, including line breaks, acts as a word separator within a selection. 
 
 The language service identifies references, including imports and calls in other files. The preview covers workspace text edits. If an affected document changes during review, run the command again for a fresh preview.
 
+If a project uses the same style for most renames, set **Naming Toolkit: Preferred Rename Case** in Workspace Settings or add it to `.vscode/settings.json`. The default is `camelCase`.
+
+```json
+{
+  "naming-toolkit.preferredRenameCase": "snake_case"
+}
+```
+
+Run **Naming Toolkit: Rename Symbol to Preferred Case** to go straight to the diff. Confirm with **Apply Rename**, or press Escape to cancel. You can assign a keyboard shortcut to `naming-toolkit.renameSymbolToPreferredCase`.
+
 ## Convert JSON keys
 
 1. Open a JSON or JSONC document, or select a complete JSON object or array in another file.

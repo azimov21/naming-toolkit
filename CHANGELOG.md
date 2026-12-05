@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rename JavaScript and TypeScript symbols to the preferred project style and go straight to diff review.
+
 - Convert the nearest enclosing JSON or JSONC object at the cursor, with a choice between immediate keys and nested objects.
 
 ## 2.0.0

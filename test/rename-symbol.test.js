@@ -35,27 +35,40 @@ test('preview applies out-of-order edits and rejects competing ranges', () => {
     assert.throws(() => previewText(source, [replacement(0, 99, 'A')]), /invalid range/);
 });
 
-function setup(review) {
-    const declaration = document('/api.ts', 'let user_id = 1;');
-    const usage = document('/main.ts', 'consume(user_id);');
+function setup(review, { preferred = 'camelCase', original = 'user_id', expected = 'userId' } = {}) {
+    const declaration = document('/api.ts', `let ${original} = 1;`);
+    const usage = document('/main.ts', `consume(${original});`);
     const edits = new Map([
-        [declaration.uri, [replacement(4, 11, 'userId')]],
-        [usage.uri, [replacement(8, 15, 'userId')]]
+        [declaration.uri, [replacement(4, 4 + original.length, expected)]],
+        [usage.uri, [replacement(8, 8 + original.length, expected)]]
     ]);
     const applied = [];
     const shown = [];
     const errors = [];
     let provider;
-    let run;
+    const messages = [];
+    const requested = [];
+    const registrations = new Map();
+    let stylePicks = 0;
     const vscode = {
         WorkspaceEdit: Map,
         window: {
             activeTextEditor: { document: declaration, selections: [{}], selection: { active: 5 } },
-            showQuickPick: async (items, options) => options.title ? review(items, usage) : items[0],
+            async showQuickPick(items, options) {
+                if (options.title) return review(items, usage);
+                stylePicks++;
+                return items[0];
+            },
+            showInformationMessage: message => messages.push(message),
             showErrorMessage: message => errors.push(message)
         },
         workspace: {
             textDocuments: [declaration, usage],
+            getConfiguration(section, uri) {
+                assert.equal(section, 'naming-toolkit');
+                assert.equal(uri, declaration.uri);
+                return { get(key) { assert.equal(key, 'preferredRenameCase'); return preferred; } };
+            },
             getWorkspaceFolder: () => ({}),
             asRelativePath: uri => uri.path,
             openTextDocument: async uri => uri === usage.uri ? usage : declaration,
@@ -63,11 +76,12 @@ function setup(review) {
             applyEdit: async edit => { applied.push(edit); return true; }
         },
         commands: {
-            registerCommand: (_id, handler) => { run = handler; },
+            registerCommand: (id, handler) => { registrations.set(id, handler); },
             async executeCommand(id, ...args) {
-                if (id === 'vscode.prepareRename') return { range: range(4, 11) };
+                if (id === 'vscode.prepareRename') return { range: range(4, 4 + original.length) };
                 if (id === 'vscode.executeDocumentRenameProvider') {
-                    assert.equal(args[2], 'userId');
+                    requested.push(args[2]);
+                    assert.equal(args[2], expected);
                     return { entries: () => [...edits] };
                 }
                 assert.equal(id, 'vscode.diff');
@@ -77,7 +91,12 @@ function setup(review) {
     };
     const context = { subscriptions: [] };
     registerRename(vscode, context, styles, createDiffPreview(vscode, context));
-    return { run, shown, applied, errors, edits };
+    return {
+        run: registrations.get('naming-toolkit.renameSymbol'),
+        runPreferred: registrations.get('naming-toolkit.renameSymbolToPreferredCase'),
+        shown, applied, errors, edits, messages, requested,
+        stylePicks: () => stylePicks
+    };
 }
 
 test('previews both files before applying the provider edits together', async () => {
@@ -105,4 +124,40 @@ test('a change in any affected file invalidates the preview', async () => {
     await result.run();
     assert.deepEqual(result.applied, []);
     assert.match(result.errors[0], /changed after the preview/);
+});
+
+test('preferred rename skips the style picker and reviews the configured change', async () => {
+    const result = setup(items => items[0], { preferred: 'PascalCase', expected: 'UserId' });
+    await result.runPreferred();
+    assert.equal(result.stylePicks(), 0);
+    assert.deepEqual(result.requested, ['UserId']);
+    assert.deepEqual(result.shown, [['let user_id = 1;', 'let UserId = 1;']]);
+    assert.deepEqual(result.applied, [result.edits]);
+    assert.deepEqual(result.errors, []);
+});
+
+test('cancelling preferred rename review keeps all files unchanged', async () => {
+    const result = setup(() => undefined, { preferred: 'PascalCase', expected: 'UserId' });
+    await result.runPreferred();
+    assert.deepEqual(result.requested, ['UserId']);
+    assert.deepEqual(result.applied, []);
+});
+
+test('preferred rename stops when the symbol already uses the configured style', async () => {
+    const result = setup(items => items[0], { original: 'userId' });
+    await result.runPreferred();
+    assert.deepEqual(result.requested, []);
+    assert.deepEqual(result.shown, []);
+    assert.match(result.messages[0], /already in camelCase/);
+});
+
+test('an unsupported or invalid preferred spelling never reaches the provider', async () => {
+    const unsupported = setup(items => items[0], { preferred: 'other' });
+    const reservedName = setup(items => items[0], { original: 'Class' });
+    await unsupported.runPreferred();
+    await reservedName.runPreferred();
+    assert.deepEqual(unsupported.requested, []);
+    assert.deepEqual(reservedName.requested, []);
+    assert.match(unsupported.errors[0], /supported Preferred Rename Case/);
+    assert.match(reservedName.errors[0], /does not produce a valid name/);
 });
