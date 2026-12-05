@@ -1,21 +1,44 @@
-const vscode = require('vscode');
 const { collectTargets } = require('./conversion-targets');
 
-async function convertEditorText(style) {
-    const editor = vscode.window.activeTextEditor;
+function showStylePicker(window, styles, sample, targetCount) {
+    const items = styles.map(style => {
+        const result = style.convert(sample);
+        const prefix = result.match(/^.{1,72}/su)?.[0] ?? '';
+        const description = prefix.length < result.length ? `${prefix}…` : prefix || '(empty text)';
+        return { label: style.label, description, style };
+    });
+    const targetLabel = targetCount === 1 ? '1 target' : `${targetCount} targets`;
+    return window.showQuickPick(items, { placeHolder: `Choose a case style for ${targetLabel}` });
+}
+
+async function convertEditorText(window, styles) {
+    const editor = window.activeTextEditor;
     if (!editor) {
-        vscode.window.showErrorMessage('No active editor found!');
+        window.showErrorMessage('No active editor found!');
         return;
     }
 
     const ranges = collectTargets(editor);
     if (!ranges) {
-        vscode.window.showWarningMessage('Case Converter cannot convert overlapping selections.');
+        window.showWarningMessage('Case Converter cannot convert overlapping selections.');
         return;
     }
     if (ranges.length === 0) {
-        vscode.window.showInformationMessage('Select text or place a cursor on a word to convert.');
+        window.showInformationMessage('Select text or place a cursor on a word to convert.');
         return;
+    }
+
+    let style = styles[0];
+    if (styles.length > 1) {
+        const version = editor.document.version;
+        const sample = editor.document.getText(ranges[0]);
+        const choice = await showStylePicker(window, styles, sample, ranges.length);
+        if (!choice) return;
+        if (window.activeTextEditor !== editor || editor.document.version !== version) {
+            window.showWarningMessage('The editor changed. Run Case Converter again.');
+            return;
+        }
+        style = choice.style;
     }
 
     const edits = [];
@@ -25,14 +48,14 @@ async function convertEditorText(style) {
         if (replacement !== original) edits.push({ range, replacement });
     }
     if (edits.length === 0) {
-        vscode.window.showInformationMessage(`The target text is already in ${style.label}.`);
+        window.showInformationMessage(`The target text is already in ${style.label}.`);
         return;
     }
 
     const applied = await editor.edit(builder => {
         for (const { range, replacement } of edits) builder.replace(range, replacement);
     });
-    if (!applied) vscode.window.showErrorMessage('Case Converter could not apply the edits.');
+    if (!applied) window.showErrorMessage('Case Converter could not apply the edits.');
 }
 
 module.exports = { convertEditorText };

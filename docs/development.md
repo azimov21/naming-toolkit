@@ -15,6 +15,8 @@ VS Code loads the extension when one of its commands is first invoked. Keep the 
 
 Each command hands a conversion style to the editor handler. The handler gives explicit selections precedence over inferred words, skips results identical to their inputs, and checks whether `TextEditor.edit` applied the batch. Distinct overlapping explicit selections are rejected so a command cannot apply competing replacements. The VS Code API is provided by the extension host. [VS Code `TextEditor` API](https://code.visualstudio.com/api/references/vscode-api#TextEditor)
 
+The style picker previews the first target in document order. It retains the original target ranges while the picker is open and checks the active editor and document version before applying the chosen style.
+
 ## Conversion rules
 
 - Whitespace, underscores, and hyphens separate words. Empty segments are discarded.
@@ -38,7 +40,7 @@ For distribution, install Microsoft's `@vscode/vsce` with `npm install --global 
 
 ## Proposed improvements
 
-1. **Add a style picker with a preview and improve word splitting.** Show the result for the first target while the user chooses the style. Keep common initialisms together so `HTTPServer` can become `http_server`, and define boundaries for digits and Unicode letters before adding more styles.
+1. **Improve word splitting.** Keep common initialisms together so `HTTPServer` can become `http_server`, and define boundaries for digits and Unicode letters before adding more styles.
 2. **Explore a case-aware rename command.** Use VS Code's language-provided rename support to update references when a symbol is renamed. This workflow depends on the active language's rename provider.
 
 ## Original project brief

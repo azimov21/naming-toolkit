@@ -11,6 +11,7 @@
     "Formatters"
   ],
   "activationEvents": [
+    "onCommand:case-converter.chooseStyle",
     "onCommand:case-converter.toSnakeCase",
     "onCommand:case-converter.toCamelCase",
     "onCommand:case-converter.toPascalCase"
@@ -18,6 +19,11 @@
   "main": "./src/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "case-converter.chooseStyle",
+        "title": "Convert Case...",
+        "category": "Case Converter"
+      },
       {
         "command": "case-converter.toSnakeCase",
         "title": "Convert to snake_case"
@@ -33,6 +39,11 @@
     ],
     "menus": {
       "editor/context": [
+        {
+          "command": "case-converter.chooseStyle",
+          "when": "!editorReadonly",
+          "group": "case-converter@0"
+        },
         {
           "command": "case-converter.toSnakeCase",
           "group": "case-converter@1"

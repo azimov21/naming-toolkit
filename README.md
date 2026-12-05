@@ -17,7 +17,9 @@ In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, 
 
 1. Select the text you want to convert or place a cursor on a word. Use multiple selections or cursors to convert several items at once.
 2. Open the editor context menu or the Command Palette.
-3. Run **Convert to snake_case**, **Convert to camelCase**, or **Convert to PascalCase**.
+3. Run **Case Converter: Convert Case...** to preview the available styles for the first target in the document. Pick a style to apply it to every target.
+
+To apply a style immediately, use **Convert to snake_case**, **Convert to camelCase**, or **Convert to PascalCase**.
 
 | Selection | `snake_case` | `camelCase` | `PascalCase` |
 | --- | --- | --- | --- |
