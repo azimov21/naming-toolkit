@@ -8,7 +8,6 @@ If a `.vsix` is available on the [GitHub Releases page](https://github.com/azimo
 
 ```sh
 npm ci
-npm install --global @vscode/vsce
 npm run package
 ```
 

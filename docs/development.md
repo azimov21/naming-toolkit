@@ -31,7 +31,7 @@ The style picker previews the first target in document order. It retains the ori
 
 ## Test and package
 
-Use Node.js 22 or later for local tooling. From the project root, run `npm ci` to install the locked parser dependency, then run `npm test`.
+Use Node.js 24 to match CI. From the project root, run `npm ci` to install the versions recorded in the lockfile, then run `npm test`.
 
 To smoke-test in VS Code, run this from the project root with the `code` command on your `PATH`.
 
@@ -41,7 +41,11 @@ code --new-window --extensionDevelopmentPath="."
 
 In the Extension Development Host, type `UserProfile` and `AccountName` on separate lines. Select the first name and place a second cursor inside the other name. Run **Convert to snake_case** and check for `user_profile` and `account_name`. Undo once to restore both names. Try a cursor on a blank line and check that the command leaves the text intact.
 
-For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The output is `naming-toolkit-<version>.vsix`. The package includes `jsonc-parser` and the changelog. Tests and developer documentation stay in the repository. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+Run `npm run package` to build `naming-toolkit-<version>.vsix` with the project’s pinned `@vscode/vsce`. The package includes `jsonc-parser` and the changelog. Tests, development tools, and developer documentation stay in the repository. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+
+## CI and release artifacts
+
+The [CI workflow](../.github/workflows/ci.yml) runs `npm ci`, `npm test`, and `npm run package` for pushes to `main` and pull requests targeting `main`. For a release, open the successful Actions run for the commit you plan to tag. Download `naming-toolkit-vsix` from **Artifacts**, extract the `.vsix`, and attach it to the GitHub release manually.
 
 ## Symbol rename checks
 
