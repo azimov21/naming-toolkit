@@ -1,4 +1,4 @@
-const scheme = 'case-converter-preview';
+const scheme = 'naming-toolkit-preview';
 
 function createDiffPreview(vscode, context) {
     const previews = new Map();

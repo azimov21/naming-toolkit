@@ -1,0 +1,20 @@
+# Changelog
+
+## 2.0.0 (unreleased)
+
+### Added
+
+- Multiple selections and cursors can be converted in a single undoable edit.
+- The case picker previews the result before changing selected text.
+- JavaScript and TypeScript symbols can be renamed across files using VS Code's language service. Review file diffs before applying the rename.
+- JSON and JSONC keys can be converted recursively with a diff. The command preserves values and formatting and reports conflicting keys before editing.
+
+### Changed
+
+- Renamed the extension from Case Converter to Naming Toolkit. Install it under the new extension ID `azimov21.naming-toolkit`. Update custom shortcuts from `case-converter.*` to `naming-toolkit.*`.
+- Improved word splitting for initialisms, Unicode lettering, and names with digits.
+- Reorganized the source and separated the user guide, development instructions, and roadmap.
+
+## 1.0.0
+
+- Initial Case Converter release with `snake_case`, `camelCase`, and `PascalCase` conversions for the active selection.

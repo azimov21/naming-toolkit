@@ -1,8 +1,8 @@
 {
-  "name": "case-converter",
+  "name": "naming-toolkit",
   "displayName": "Naming Toolkit",
   "description": "Convert text case, rename JavaScript and TypeScript symbols, and transform JSON keys with reviewable diffs.",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publisher": "azimov21",
   "engines": {
     "vscode": "^1.60.0"
@@ -11,43 +11,43 @@
     "Formatters"
   ],
   "activationEvents": [
-    "onCommand:case-converter.convertJsonKeys",
-    "onCommand:case-converter.renameSymbol",
-    "onCommand:case-converter.chooseStyle",
-    "onCommand:case-converter.toSnakeCase",
-    "onCommand:case-converter.toCamelCase",
-    "onCommand:case-converter.toPascalCase"
+    "onCommand:naming-toolkit.convertJsonKeys",
+    "onCommand:naming-toolkit.renameSymbol",
+    "onCommand:naming-toolkit.chooseStyle",
+    "onCommand:naming-toolkit.toSnakeCase",
+    "onCommand:naming-toolkit.toCamelCase",
+    "onCommand:naming-toolkit.toPascalCase"
   ],
   "main": "./src/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "case-converter.convertJsonKeys",
+        "command": "naming-toolkit.convertJsonKeys",
         "title": "Convert JSON Keys...",
         "category": "Naming Toolkit"
       },
       {
-        "command": "case-converter.renameSymbol",
+        "command": "naming-toolkit.renameSymbol",
         "title": "Rename Symbol to Case...",
         "category": "Naming Toolkit"
       },
       {
-        "command": "case-converter.chooseStyle",
+        "command": "naming-toolkit.chooseStyle",
         "title": "Convert Case...",
         "category": "Naming Toolkit"
       },
       {
-        "command": "case-converter.toSnakeCase",
+        "command": "naming-toolkit.toSnakeCase",
         "title": "Convert to snake_case",
         "category": "Naming Toolkit"
       },
       {
-        "command": "case-converter.toCamelCase",
+        "command": "naming-toolkit.toCamelCase",
         "title": "Convert to camelCase",
         "category": "Naming Toolkit"
       },
       {
-        "command": "case-converter.toPascalCase",
+        "command": "naming-toolkit.toPascalCase",
         "title": "Convert to PascalCase",
         "category": "Naming Toolkit"
       }
@@ -55,31 +55,31 @@
     "menus": {
       "editor/context": [
         {
-          "command": "case-converter.convertJsonKeys",
+          "command": "naming-toolkit.convertJsonKeys",
           "when": "!editorReadonly && editorLangId =~ /^jsonc?$/",
-          "group": "case-converter@5"
+          "group": "naming-toolkit@5"
         },
         {
-          "command": "case-converter.renameSymbol",
+          "command": "naming-toolkit.renameSymbol",
           "when": "!editorReadonly && editorLangId =~ /^(javascript|typescript)(react)?$/",
-          "group": "case-converter@4"
+          "group": "naming-toolkit@4"
         },
         {
-          "command": "case-converter.chooseStyle",
+          "command": "naming-toolkit.chooseStyle",
           "when": "!editorReadonly",
-          "group": "case-converter@0"
+          "group": "naming-toolkit@0"
         },
         {
-          "command": "case-converter.toSnakeCase",
-          "group": "case-converter@1"
+          "command": "naming-toolkit.toSnakeCase",
+          "group": "naming-toolkit@1"
         },
         {
-          "command": "case-converter.toCamelCase",
-          "group": "case-converter@1"
+          "command": "naming-toolkit.toCamelCase",
+          "group": "naming-toolkit@1"
         },
         {
-          "command": "case-converter.toPascalCase",
-          "group": "case-converter@1"
+          "command": "naming-toolkit.toPascalCase",
+          "group": "naming-toolkit@1"
         }
       ]
     }

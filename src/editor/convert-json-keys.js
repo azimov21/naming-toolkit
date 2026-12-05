@@ -51,7 +51,7 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
         if (!await vscode.workspace.applyEdit(workspaceEdit)) throw new Error('VS Code could not apply the key changes.');
     }
 
-    context.subscriptions.push(vscode.commands.registerCommand('case-converter.convertJsonKeys', async () => {
+    context.subscriptions.push(vscode.commands.registerCommand('naming-toolkit.convertJsonKeys', async () => {
         try {
             await convert();
         } catch (error) {

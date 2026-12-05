@@ -41,7 +41,7 @@ code --new-window --extensionDevelopmentPath="."
 
 In the Extension Development Host, type `UserProfile` and `AccountName` on separate lines. Select the first name and place a second cursor inside the other name. Run **Convert to snake_case** and check for `user_profile` and `account_name`. Undo once to restore both names. Try a cursor on a blank line and check that the command leaves the text intact.
 
-For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The `.vsix` filename still starts with `case-converter` because the manifest preserves the extension ID and command IDs for upgrades and existing keybindings. The package includes `jsonc-parser` and excludes tests and developer documentation. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
+For distribution, install Microsoft's `@vscode/vsce` with `npm install --global @vscode/vsce` and run `npm run package`. The output is `naming-toolkit-<version>.vsix`. The package includes `jsonc-parser` and the changelog. Tests and developer documentation stay in the repository. [VS Code packaging guide](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)
 
 ## Symbol rename checks
 
@@ -50,7 +50,3 @@ Open a JS or TS workspace with an exported `fetch_user_profile` function and a s
 ## JSON key conversion checks
 
 In a JSONC file, convert a nested object with a comment, a trailing comma, and a string value containing an underscore. Check that the diff changes only the keys. Try applying the change, undoing it, and cancelling a second preview. Run the command on an object containing `user_id` and `userId` and confirm that the conflict prevents changes.
-
-## Original project brief
-
-Denis Maslov (group M3101) started the project as a coursework extension called Case Converter. The [original Russian brief](archive/original-project-brief.ru.docx) records the assignment for that first version.

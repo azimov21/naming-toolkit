@@ -2,8 +2,6 @@
 
 Convert selected text, rename JavaScript and TypeScript symbols across files, and convert JSON keys to `snake_case`, `camelCase`, or `PascalCase`. Naming Toolkit runs in desktop Visual Studio Code 1.60 or later.
 
-Originally called **Case Converter**. The extension ID is `azimov21.case-converter`, and existing `case-converter.*` command IDs still work.
-
 ## Install
 
 If a `.vsix` is available on the [GitHub Releases page](https://github.com/azimov21/Case-Converter/releases), download it. You can also build one from this checkout.
@@ -15,6 +13,10 @@ npm run package
 ```
 
 In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and choose the downloaded or locally built file.
+
+### Upgrade from Case Converter
+
+Naming Toolkit has the extension ID `azimov21.naming-toolkit`. If the older `azimov21.case-converter` extension is installed, disable or uninstall it to avoid duplicate commands. For custom shortcuts in `keybindings.json`, change the prefix from `case-converter.` to `naming-toolkit.`. The rest of each command ID stays the same.
 
 ## Convert text
 
@@ -55,5 +57,7 @@ The command converts keys recursively, including objects inside arrays. It prese
 ## Development
 
 Run `npm ci` and `npm test`. See the [development guide](docs/development.md) for the architecture, debugging, and packaging.
+
+See the [changelog](CHANGELOG.md) for changes and the [roadmap](docs/roadmap.md) for planned work.
 
 Created by [Denis Maslov](https://github.com/azimov21). Licensed under the [MIT License](LICENSE).

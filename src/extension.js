@@ -6,9 +6,9 @@ const { registerJsonKeyConversion } = require('./editor/convert-json-keys');
 const { createDiffPreview } = require('./editor/diff-preview');
 
 const styles = [
-    { id: 'case-converter.toSnakeCase', label: 'snake_case', convert: toSnakeCase },
-    { id: 'case-converter.toCamelCase', label: 'camelCase', convert: toCamelCase },
-    { id: 'case-converter.toPascalCase', label: 'PascalCase', convert: toPascalCase }
+    { id: 'naming-toolkit.toSnakeCase', label: 'snake_case', convert: toSnakeCase },
+    { id: 'naming-toolkit.toCamelCase', label: 'camelCase', convert: toCamelCase },
+    { id: 'naming-toolkit.toPascalCase', label: 'PascalCase', convert: toPascalCase }
 ];
 
 function activate(context) {
@@ -21,7 +21,7 @@ function activate(context) {
     }
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('case-converter.chooseStyle', () => convertEditorText(vscode.window, styles))
+        vscode.commands.registerCommand('naming-toolkit.chooseStyle', () => convertEditorText(vscode.window, styles))
     );
 }
 

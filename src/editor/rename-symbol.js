@@ -94,7 +94,7 @@ function registerRename(vscode, context, styles, review) {
         if (!await workspace.applyEdit(approved)) throw new Error('VS Code could not apply the rename.');
     }
 
-    context.subscriptions.push(vscode.commands.registerCommand('case-converter.renameSymbol', async () => {
+    context.subscriptions.push(vscode.commands.registerCommand('naming-toolkit.renameSymbol', async () => {
         try {
             await rename();
         } catch (error) {
