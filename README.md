@@ -1,48 +1,34 @@
 # Case Converter
 
-**Автор:** Маслов Денис Владимирович, группа М3101  
+Convert selected text to `snake_case`, `camelCase`, or `PascalCase` directly in desktop Visual Studio Code. The extension requires VS Code 1.60 or later.
 
-## Описание
-Плагин для Visual Studio Code, который преобразует выделенный текст между различными стилями именования:
-- **snake_case**
-- **camelCase**
-- **PascalCase**
+## Install
 
-## Установка
+If a `.vsix` is available on the [GitHub Releases page](https://github.com/azimov21/Case-Converter/releases), download it. You can also build one from this checkout.
 
-### Способ 1: Установка из готового релиза (рекомендуется)
-1. Скачайте **[case-converter-1.0.0.vsix](https://github.com/azimov21/Case-Converter/releases/download/v1.0.0/case-converter-1.0.0.vsix)**
-2. В VS Code: `Ctrl+Shift+P` → `Extensions: Install from VSIX...`
-3. Выберите скачанный файл и перезагрузите редактор
-
-### Способ 2: Сборка из исходного кода
-```bash
-git clone https://github.com/azimov21/Case-Converter.git
-cd Case-Converter
-npm install -g vsce
-vsce package
+```sh
+npm install --global @vscode/vsce
+npm run package
 ```
-Затем установите полученный файл case-converter-1.0.0.vsix как в Способе 1
 
-## Использование
-1. Выделите текст в редакторе
-2. Выберите один из способов:
-   - **Через контекстное меню:** Правая кнопка мыши → выберите нужный стиль
-   - **Через Command Palette:** `Ctrl+Shift+P` → введите название команды
+In VS Code, open the Command Palette, run **Extensions: Install from VSIX...**, and choose the downloaded or locally built file.
 
-## Доступные команды
-- `Convert to snake_case`
-- `Convert to camelCase`
-- `Convert to PascalCase`
+## Convert a selection
 
-## Примеры
-| Исходный текст | snake_case | camelCase | PascalCase |
-|----------------|------------|-----------|------------|
-| `hello world`  | `hello_world` | `helloWorld` | `HelloWorld` |
+1. Select the text you want to convert.
+2. Right-click the selection or open the Command Palette.
+3. Run **Convert to snake_case**, **Convert to camelCase**, or **Convert to PascalCase**.
+
+| Selection | `snake_case` | `camelCase` | `PascalCase` |
+| --- | --- | --- | --- |
+| `user profile` | `user_profile` | `userProfile` | `UserProfile` |
 | `test-variable` | `test_variable` | `testVariable` | `TestVariable` |
-| `UserProfile`  | `user_profile` | `userProfile` | `UserProfile` |
+| `DatabaseConnection` | `database_connection` | `databaseConnection` | `DatabaseConnection` |
 
-## Тестирование
-1. Откройте папку проекта в VS Code
-2. Нажмите `F5` для запуска тестового окна
-3. Проверьте работу плагина в новом окне
+The command replaces the primary selection in the active editor. Choose a single identifier or phrase. Whitespace, including line breaks, acts as a word separator, and consecutive uppercase ASCII letters split individually. For example, `HTTPServer` becomes `h_t_t_p_server` in `snake_case`. To rename a symbol and update references where your language supports it, use VS Code's **Rename Symbol** command.
+
+## Development
+
+Run `npm test` to check the conversion rules. See the [development guide](docs/development.md) for the architecture, local debugging, and feature proposals.
+
+Created by [Denis Maslov](https://github.com/azimov21). Licensed under the [MIT License](LICENSE).
