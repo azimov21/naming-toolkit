@@ -4,7 +4,7 @@ const { planJsonKeyConversion } = require('../core/json-key-conversion');
 function registerJsonKeyConversion(vscode, context, styles, review) {
     const { window } = vscode;
 
-    async function convert() {
+    async function convert(atCursor = false) {
         const editor = window.activeTextEditor;
         if (!editor || editor.selections.length !== 1) {
             window.showInformationMessage('Open a JSON file or select a single JSON block.');
@@ -13,6 +13,10 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
 
         const { document, selection } = editor;
         const isJsonFile = document.languageId === 'json' || document.languageId === 'jsonc';
+        if (atCursor && !isJsonFile) {
+            window.showInformationMessage('Open a JSON or JSONC document and place the cursor inside an object.');
+            return;
+        }
         if (selection.isEmpty && !isJsonFile) {
             window.showInformationMessage('Select a JSON object or array, or open a JSON or JSONC file.');
             return;
@@ -20,8 +24,19 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
 
         const version = document.version;
         const before = document.getText();
-        const start = selection.isEmpty ? 0 : document.offsetAt(selection.start);
-        const end = selection.isEmpty ? before.length : document.offsetAt(selection.end);
+        const wholeDocument = atCursor || selection.isEmpty;
+        const start = wholeDocument ? 0 : document.offsetAt(selection.start);
+        const end = wholeDocument ? before.length : document.offsetAt(selection.end);
+        const cursorOffset = atCursor ? document.offsetAt(selection.active) : undefined;
+        let recursive = true;
+        if (atCursor) {
+            const depth = await window.showQuickPick([
+                { label: 'This object only', recursive: false },
+                { label: 'Include nested objects', recursive: true }
+            ], { placeHolder: 'Choose which keys to convert' });
+            if (!depth) return;
+            recursive = depth.recursive;
+        }
         const label = vscode.workspace.asRelativePath(document.uri);
         const choice = await window.showQuickPick(styles, { placeHolder: 'Choose a style for JSON keys' });
         if (!choice) return;
@@ -32,7 +47,9 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
         };
         ensureCurrent();
 
-        const edits = planJsonKeyConversion(before.slice(start, end), choice.convert, document.languageId === 'jsonc')
+        const edits = planJsonKeyConversion(before.slice(start, end), choice.convert, document.languageId === 'jsonc', {
+            cursorOffset, recursive
+        })
             .map(edit => ({ ...edit, offset: edit.offset + start }));
         if (!edits.length) {
             window.showInformationMessage(`The JSON keys are already in ${choice.label}.`);
@@ -51,13 +68,18 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
         if (!await vscode.workspace.applyEdit(workspaceEdit)) throw new Error('VS Code could not apply the key changes.');
     }
 
-    context.subscriptions.push(vscode.commands.registerCommand('naming-toolkit.convertJsonKeys', async () => {
-        try {
-            await convert();
-        } catch (error) {
-            window.showErrorMessage(error.message);
-        }
-    }));
+    for (const [command, atCursor] of [
+        ['naming-toolkit.convertJsonKeys', false],
+        ['naming-toolkit.convertJsonObjectAtCursor', true]
+    ]) {
+        context.subscriptions.push(vscode.commands.registerCommand(command, async () => {
+            try {
+                await convert(atCursor);
+            } catch (error) {
+                window.showErrorMessage(error.message);
+            }
+        }));
+    }
 }
 
 module.exports = { registerJsonKeyConversion };

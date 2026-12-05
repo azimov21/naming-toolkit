@@ -53,4 +53,6 @@ Open a JS or TS workspace with an exported `fetch_user_profile` function and a s
 
 ## JSON key conversion checks
 
+In a nested JSON document, place the cursor inside a child object and run **Convert JSON Object at Cursor...**. Verify that **This object only** leaves descendant keys intact and **Include nested objects** changes keys throughout the chosen subtree. Siblings and ancestors stay unchanged in both modes.
+
 In a JSONC file, convert a nested object with a comment, a trailing comma, and a string value containing an underscore. Check that the diff changes only the keys. Try applying the change, undoing it, and cancelling a second preview. Run the command on an object containing `user_id` and `userId` and confirm that the conflict prevents changes.

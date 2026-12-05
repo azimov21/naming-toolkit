@@ -1,6 +1,6 @@
-const { parseTree, getNodePath, printParseErrorCode } = require('jsonc-parser');
+const { parseTree, findNodeAtOffset, getNodePath, printParseErrorCode } = require('jsonc-parser');
 
-function planJsonKeyConversion(text, convert, allowComments = false) {
+function planJsonKeyConversion(text, convert, allowComments = false, { cursorOffset, recursive = true } = {}) {
     const errors = [];
     const root = parseTree(text, errors, {
         disallowComments: !allowComments,
@@ -12,6 +12,13 @@ function planJsonKeyConversion(text, convert, allowComments = false) {
     }
     if (!root || (root.type !== 'object' && root.type !== 'array')) {
         throw new Error('Select a complete JSON object or array.');
+    }
+
+    let target = root;
+    if (cursorOffset !== undefined) {
+        target = findNodeAtOffset(root, cursorOffset);
+        while (target && target.type !== 'object') target = target.parent;
+        if (!target) throw new Error('Place the cursor inside a JSON object.');
     }
 
     const edits = [];
@@ -36,11 +43,11 @@ function planJsonKeyConversion(text, convert, allowComments = false) {
             if (converted !== key.value) {
                 edits.push({ offset: key.offset, length: key.length, content: JSON.stringify(converted) });
             }
-            visit(value);
+            if (recursive) visit(value);
         }
     }
 
-    visit(root);
+    visit(target);
     return edits;
 }
 
