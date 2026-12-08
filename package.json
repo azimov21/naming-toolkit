@@ -12,6 +12,7 @@
   ],
   "activationEvents": [
     "onCommand:naming-toolkit.convertJsonKeys",
+    "onCommand:naming-toolkit.convertJsonKeysToPreferredCase",
     "onCommand:naming-toolkit.convertJsonObjectAtCursor",
     "onCommand:naming-toolkit.renameSymbol",
     "onCommand:naming-toolkit.renameSymbolToPreferredCase",
@@ -33,6 +34,13 @@
           "default": "camelCase",
           "scope": "resource",
           "description": "Case style used by Rename Symbol to Preferred Case. Set this in workspace settings to share it with a project."
+        },
+        "naming-toolkit.preferredJsonKeyCase": {
+          "type": "string",
+          "enum": ["camelCase", "snake_case", "PascalCase", "CONSTANT_CASE", "kebab-case"],
+          "default": "camelCase",
+          "scope": "resource",
+          "description": "Case style used by Convert JSON Keys to Preferred Case. Set this in workspace settings to share it with a project."
         }
       }
     },
@@ -40,6 +48,11 @@
       {
         "command": "naming-toolkit.convertJsonKeys",
         "title": "Convert JSON Keys...",
+        "category": "Naming Toolkit"
+      },
+      {
+        "command": "naming-toolkit.convertJsonKeysToPreferredCase",
+        "title": "Convert JSON Keys to Preferred Case",
         "category": "Naming Toolkit"
       },
       {
@@ -92,6 +105,11 @@
       "editor/context": [
         {
           "command": "naming-toolkit.convertJsonKeys",
+          "when": "!editorReadonly && editorLangId =~ /^jsonc?$/",
+          "group": "naming-toolkit@5"
+        },
+        {
+          "command": "naming-toolkit.convertJsonKeysToPreferredCase",
           "when": "!editorReadonly && editorLangId =~ /^jsonc?$/",
           "group": "naming-toolkit@5"
         },

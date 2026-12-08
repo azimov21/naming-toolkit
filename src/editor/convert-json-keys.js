@@ -4,7 +4,7 @@ const { planJsonKeyConversion } = require('../core/json-key-conversion');
 function registerJsonKeyConversion(vscode, context, styles, review) {
     const { window } = vscode;
 
-    async function convert(atCursor = false) {
+    async function convert({ atCursor = false, usePreferredStyle = false }) {
         const editor = window.activeTextEditor;
         if (!editor || editor.selections.length !== 1) {
             window.showInformationMessage('Open a JSON file or select a single JSON block.');
@@ -38,11 +38,18 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
             recursive = depth.recursive;
         }
         const label = vscode.workspace.asRelativePath(document.uri);
-        const choice = await window.showQuickPick(styles, { placeHolder: 'Choose a style for JSON keys' });
-        if (!choice) return;
+        let choice;
+        if (usePreferredStyle) {
+            const preferred = vscode.workspace.getConfiguration('naming-toolkit', document.uri).get('preferredJsonKeyCase');
+            choice = styles.find(style => style.label === preferred);
+            if (!choice) throw new Error('Choose a supported Preferred JSON Key Case in Naming Toolkit settings.');
+        } else {
+            choice = await window.showQuickPick(styles, { placeHolder: 'Choose a style for JSON keys' });
+            if (!choice) return;
+        }
         const ensureCurrent = () => {
             if (document.isClosed || document.version !== version) {
-                throw new Error('The document changed. Run Convert JSON Keys again.');
+                throw new Error('The document changed. Run the conversion again.');
             }
         };
         ensureCurrent();
@@ -68,13 +75,14 @@ function registerJsonKeyConversion(vscode, context, styles, review) {
         if (!await vscode.workspace.applyEdit(workspaceEdit)) throw new Error('VS Code could not apply the key changes.');
     }
 
-    for (const [command, atCursor] of [
-        ['naming-toolkit.convertJsonKeys', false],
-        ['naming-toolkit.convertJsonObjectAtCursor', true]
+    for (const [command, options] of [
+        ['naming-toolkit.convertJsonKeys', {}],
+        ['naming-toolkit.convertJsonObjectAtCursor', { atCursor: true }],
+        ['naming-toolkit.convertJsonKeysToPreferredCase', { usePreferredStyle: true }]
     ]) {
         context.subscriptions.push(vscode.commands.registerCommand(command, async () => {
             try {
-                await convert(atCursor);
+                await convert(options);
             } catch (error) {
                 window.showErrorMessage(error.message);
             }
