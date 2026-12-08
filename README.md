@@ -1,6 +1,6 @@
 # Naming Toolkit
 
-Convert selected text, rename JavaScript and TypeScript symbols across files, and convert JSON keys to `snake_case`, `camelCase`, or `PascalCase`. Naming Toolkit runs in desktop Visual Studio Code 1.60 or later.
+Convert selected text and JSON keys between five case styles, and rename JavaScript and TypeScript symbols across files. Naming Toolkit runs in desktop Visual Studio Code 1.60 or later.
 
 ## Install
 
@@ -23,7 +23,7 @@ Naming Toolkit has the extension ID `azimov21.naming-toolkit`. If the older `azi
 2. Open the editor context menu or the Command Palette.
 3. Run **Naming Toolkit: Convert Case...** to preview the available styles for the first target in the document. Pick a style to apply it to every target.
 
-To apply a style immediately, use **Convert to snake_case**, **Convert to camelCase**, or **Convert to PascalCase**.
+To apply a style immediately, use **Convert to snake_case**, **Convert to camelCase**, **Convert to PascalCase**, **Convert to CONSTANT_CASE**, or **Convert to kebab-case**.
 
 | Selection | `snake_case` | `camelCase` | `PascalCase` |
 | --- | --- | --- | --- |
@@ -32,6 +32,8 @@ To apply a style immediately, use **Convert to snake_case**, **Convert to camelC
 | `DatabaseConnection` | `database_connection` | `databaseConnection` | `DatabaseConnection` |
 | `HTTPServer` | `http_server` | `httpServer` | `HttpServer` |
 | `ИмяПользователя` | `имя_пользователя` | `имяПользователя` | `ИмяПользователя` |
+
+The same input, `HTTPServer`, becomes `HTTP_SERVER` in `CONSTANT_CASE` and `http-server` in `kebab-case`.
 
 Each selection is converted separately. At an empty cursor, VS Code identifies the word to convert. Cursors without a word are skipped, and an explicit selection takes precedence over an overlapping word inferred from a cursor. Undo reverts the entire batch in one step.
 
@@ -42,6 +44,8 @@ Whitespace, including line breaks, acts as a word separator within a selection. 
 1. Open a workspace and place one cursor on a code identifier in a JS, JSX, TS, or TSX file.
 2. Run **Naming Toolkit: Rename Symbol to Case...** and choose the new spelling.
 3. Review the first file's diff. Select another affected file to open its diff, then choose **Apply Rename**. Press Escape to cancel.
+
+Symbol renames support `snake_case`, `camelCase`, `PascalCase`, and `CONSTANT_CASE`. Hyphens in `kebab-case` are invalid in JavaScript and TypeScript identifiers.
 
 The language service identifies references, including imports and calls in other files. The preview covers workspace text edits. If an affected document changes during review, run the command again for a fresh preview.
 
@@ -61,7 +65,7 @@ Run **Naming Toolkit: Rename Symbol to Preferred Case** to go straight to the di
 2. Run **Naming Toolkit: Convert JSON Keys...** and choose a style.
 3. Review the diff, then choose **Apply Key Changes**. Press Escape to cancel.
 
-The command converts keys recursively, including objects inside arrays. It preserves values, whitespace, and key order, along with comments and trailing commas in JSONC files. For example, `{"user_id":42,"display_name":"demo_user"}` becomes `{"userId":42,"displayName":"demo_user"}`. If two keys within the same object would produce the same name, the command reports the path and leaves the document intact.
+All five styles are available for JSON keys. The command converts keys recursively, including objects inside arrays. It preserves values, whitespace, and key order, along with comments and trailing commas in JSONC files. For example, `{"user_id":42,"display_name":"demo_user"}` becomes `{"userId":42,"displayName":"demo_user"}`. If two keys within the same object would produce the same name, the command reports the path and leaves the document intact.
 
 To convert a single object in a JSON or JSONC document, place the cursor inside it and run **Naming Toolkit: Convert JSON Object at Cursor...**. Choose **This object only** to update its immediate keys or **Include nested objects** to update keys throughout its subtree. The nearest enclosing object is the target, including an object inside an array. Review the diff before applying.
 

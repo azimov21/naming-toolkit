@@ -18,7 +18,9 @@
     "onCommand:naming-toolkit.chooseStyle",
     "onCommand:naming-toolkit.toSnakeCase",
     "onCommand:naming-toolkit.toCamelCase",
-    "onCommand:naming-toolkit.toPascalCase"
+    "onCommand:naming-toolkit.toPascalCase",
+    "onCommand:naming-toolkit.toConstantCase",
+    "onCommand:naming-toolkit.toKebabCase"
   ],
   "main": "./src/extension.js",
   "contributes": {
@@ -27,7 +29,7 @@
       "properties": {
         "naming-toolkit.preferredRenameCase": {
           "type": "string",
-          "enum": ["camelCase", "snake_case", "PascalCase"],
+          "enum": ["camelCase", "snake_case", "PascalCase", "CONSTANT_CASE"],
           "default": "camelCase",
           "scope": "resource",
           "description": "Case style used by Rename Symbol to Preferred Case. Set this in workspace settings to share it with a project."
@@ -74,6 +76,16 @@
         "command": "naming-toolkit.toPascalCase",
         "title": "Convert to PascalCase",
         "category": "Naming Toolkit"
+      },
+      {
+        "command": "naming-toolkit.toConstantCase",
+        "title": "Convert to CONSTANT_CASE",
+        "category": "Naming Toolkit"
+      },
+      {
+        "command": "naming-toolkit.toKebabCase",
+        "title": "Convert to kebab-case",
+        "category": "Naming Toolkit"
       }
     ],
     "menus": {
@@ -113,6 +125,14 @@
         },
         {
           "command": "naming-toolkit.toPascalCase",
+          "group": "naming-toolkit@1"
+        },
+        {
+          "command": "naming-toolkit.toConstantCase",
+          "group": "naming-toolkit@1"
+        },
+        {
+          "command": "naming-toolkit.toKebabCase",
           "group": "naming-toolkit@1"
         }
       ]

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { applyEdits } = require('jsonc-parser');
-const { toCamelCase } = require('../src/core/case-conversion');
+const { toCamelCase, toKebabCase } = require('../src/core/case-conversion');
 const { planJsonKeyConversion } = require('../src/core/json-key-conversion');
 
 test('preserves values, ordering, and exact formatting across nested arrays', () => {
@@ -30,4 +30,10 @@ test('rejects malformed or partial input and retains empty-result keys', () => {
     }
     assert.throws(() => planJsonKeyConversion('123', toCamelCase), /complete JSON object or array/);
     assert.deepEqual(planJsonKeyConversion('{"__":1,"":2,"userId":3}', toCamelCase), []);
+});
+
+test('converts JSON keys to kebab-case and detects collisions with existing keys', () => {
+    const input = '{"user_id": 1, "fullName": "keep_case"}';
+    assert.equal(applyEdits(input, planJsonKeyConversion(input, toKebabCase)), '{"user-id": 1, "full-name": "keep_case"}');
+    assert.throws(() => planJsonKeyConversion('{"user_id":1,"user-id":2}', toKebabCase), /Key conflict at \$/);
 });

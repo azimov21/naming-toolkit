@@ -25,4 +25,12 @@ function toPascalCase(text) {
     return splitWords(text).map(capitalize).join('');
 }
 
-module.exports = { toSnakeCase, toCamelCase, toPascalCase };
+function toConstantCase(text) {
+    return splitWords(text).map(word => word.toUpperCase()).join('_');
+}
+
+function toKebabCase(text) {
+    return splitWords(text).map(word => word.toLowerCase()).join('-');
+}
+
+module.exports = { toSnakeCase, toCamelCase, toPascalCase, toConstantCase, toKebabCase };

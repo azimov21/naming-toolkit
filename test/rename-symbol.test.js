@@ -1,12 +1,13 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { toCamelCase, toPascalCase } = require('../src/core/case-conversion');
+const { toCamelCase, toPascalCase, toConstantCase } = require('../src/core/case-conversion');
 const { registerRename, nameChoices, previewText } = require('../src/editor/rename-symbol');
 const { createDiffPreview } = require('../src/editor/diff-preview');
 
 const styles = [
     { label: 'camelCase', convert: toCamelCase },
-    { label: 'PascalCase', convert: toPascalCase }
+    { label: 'PascalCase', convert: toPascalCase },
+    { label: 'CONSTANT_CASE', convert: toConstantCase }
 ];
 
 const range = (start, end) => ({ start, end, isEqual: other => other.start === start && other.end === end });
@@ -23,9 +24,9 @@ function document(path, text) {
 }
 
 test('preserves meaningful identifier affixes and filters invalid names', () => {
-    assert.deepEqual(nameChoices('#_fetch_user$', styles).map(choice => choice.name), ['#_fetchUser$', '#_FetchUser$']);
+    assert.deepEqual(nameChoices('#_fetch_user$', styles).map(choice => choice.name), ['#_fetchUser$', '#_FetchUser$', '#_FETCH_USER$']);
     assert.deepEqual(nameChoices('a-b.js', styles), []);
-    assert.deepEqual(nameChoices('Class', styles), []);
+    assert.deepEqual(nameChoices('Class', styles).map(choice => choice.name), ['CLASS']);
 });
 
 test('preview applies out-of-order edits and rejects competing ranges', () => {
@@ -160,4 +161,12 @@ test('an unsupported or invalid preferred spelling never reaches the provider', 
     assert.deepEqual(reservedName.requested, []);
     assert.match(unsupported.errors[0], /supported Preferred Rename Case/);
     assert.match(reservedName.errors[0], /does not produce a valid name/);
+});
+
+test('preferred rename accepts CONSTANT_CASE', async () => {
+    const result = setup(items => items[0], { preferred: 'CONSTANT_CASE', expected: 'USER_ID' });
+    await result.runPreferred();
+    assert.deepEqual(result.requested, ['USER_ID']);
+    assert.deepEqual(result.applied, [result.edits]);
+    assert.deepEqual(result.errors, []);
 });
