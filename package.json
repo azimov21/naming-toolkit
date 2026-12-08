@@ -2,7 +2,7 @@
   "name": "naming-toolkit",
   "displayName": "Naming Toolkit",
   "description": "Convert text case, rename JavaScript and TypeScript symbols, and transform JSON keys with reviewable diffs.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "publisher": "azimov21",
   "engines": {
     "vscode": "^1.60.0"

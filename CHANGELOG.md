@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
+
+### Added
 
 - Convert JSON and JSONC keys to a workspace preference and go directly to diff review. The JSON key style is independent of the symbol rename style.
 
