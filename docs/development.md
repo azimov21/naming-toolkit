@@ -55,6 +55,8 @@ For preferred-style renaming, set `naming-toolkit.preferredRenameCase` in the wo
 
 ## JSON key conversion checks
 
+Set `naming-toolkit.preferredJsonKeyCase` to `kebab-case` and give `naming-toolkit.preferredRenameCase` a different value. Run **Convert JSON Keys to Preferred Case** and verify that it opens the JSON diff directly with hyphenated keys. Cancel once and confirm that the document stays intact.
+
 In a nested JSON document, place the cursor inside a child object and run **Convert JSON Object at Cursor...**. Verify that **This object only** leaves descendant keys intact and **Include nested objects** changes keys throughout the chosen subtree. Siblings and ancestors stay unchanged in both modes.
 
 In a JSONC file, convert a nested object with a comment, a trailing comma, and a string value containing an underscore. Check that the diff changes only the keys. Try applying the change, undoing it, and cancelling a second preview. Run the command on an object containing `user_id` and `userId` and confirm that the conflict prevents changes.

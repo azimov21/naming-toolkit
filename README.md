@@ -69,6 +69,8 @@ All five styles are available for JSON keys. The command converts keys recursive
 
 To convert a single object in a JSON or JSONC document, place the cursor inside it and run **Naming Toolkit: Convert JSON Object at Cursor...**. Choose **This object only** to update its immediate keys or **Include nested objects** to update keys throughout its subtree. The nearest enclosing object is the target, including an object inside an array. Review the diff before applying.
 
+For repeated conversions, set `naming-toolkit.preferredJsonKeyCase` in Workspace Settings. **Naming Toolkit: Convert JSON Keys to Preferred Case** applies the configured style to the selection or the whole JSON/JSONC document and goes directly to diff review. The default is `camelCase`. This setting is independent of the preferred symbol rename style.
+
 ## Development
 
 Run `npm ci` and `npm test`. See the [development guide](docs/development.md) for the architecture, debugging, and packaging.

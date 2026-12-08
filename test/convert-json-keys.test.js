@@ -1,22 +1,32 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { toCamelCase } = require('../src/core/case-conversion');
+const { toCamelCase, toKebabCase } = require('../src/core/case-conversion');
 const { registerJsonKeyConversion } = require('../src/editor/convert-json-keys');
 
-function setup(text, selection, languageId, confirm, includeNested = false) {
+function setup(text, selection, languageId, confirm, includeNested = false, preferred = 'camelCase') {
     const document = { uri: 'example', languageId, version: 1, getText: () => text, offsetAt: n => n, positionAt: n => n };
     const previewed = [];
     const applied = [];
     const errors = [];
     const commands = new Map();
+    let stylePicks = 0;
     const vscode = {
         window: {
             activeTextEditor: { document, selection, selections: [selection] },
-            showQuickPick: async items => 'recursive' in items[0] && includeNested ? items[1] : items[0],
+            async showQuickPick(items) {
+                if ('recursive' in items[0]) return includeNested ? items[1] : items[0];
+                stylePicks++;
+                return items[0];
+            },
             showErrorMessage: message => errors.push(message)
         },
         workspace: {
             asRelativePath: uri => uri,
+            getConfiguration(section, uri) {
+                assert.equal(section, 'naming-toolkit');
+                assert.equal(uri, document.uri);
+                return { get(key) { assert.equal(key, 'preferredJsonKeyCase'); return preferred; } };
+            },
             applyEdit: async edit => { applied.push(edit.replacements); return true; }
         },
         commands: { registerCommand: (id, handler) => { commands.set(id, handler); } },
@@ -27,8 +37,15 @@ function setup(text, selection, languageId, confirm, includeNested = false) {
         }
     };
     const review = async files => { previewed.push(files[0].after); return confirm(document); };
-    registerJsonKeyConversion(vscode, { subscriptions: [] }, [{ label: 'camelCase', convert: toCamelCase }], review);
-    return { run: commands.get('naming-toolkit.convertJsonKeys'), runAtCursor: commands.get('naming-toolkit.convertJsonObjectAtCursor'), previewed, applied, errors };
+    const styles = [{ label: 'camelCase', convert: toCamelCase }, { label: 'kebab-case', convert: toKebabCase }];
+    registerJsonKeyConversion(vscode, { subscriptions: [] }, styles, review);
+    return {
+        run: commands.get('naming-toolkit.convertJsonKeys'),
+        runAtCursor: commands.get('naming-toolkit.convertJsonObjectAtCursor'),
+        runPreferred: commands.get('naming-toolkit.convertJsonKeysToPreferredCase'),
+        previewed, applied, errors,
+        stylePicks: () => stylePicks
+    };
 }
 
 test('converts just the selected JSON blob inside another language', async () => {
@@ -84,5 +101,37 @@ test('does not convert a surrounding root array when the cursor is outside any o
     const result = setup('[0, {"user_id":1}]', { isEmpty: true, active: 1 }, 'json', () => true);
     await result.runAtCursor();
     assert.match(result.errors[0], /inside a JSON object/);
+    assert.deepEqual(result.applied, []);
+});
+
+test('preferred conversion uses the configured style for just the selected JSON', async () => {
+    const blob = '{"user_id":"keep_case"}';
+    const result = setup(`A ${blob}\nB ${blob}`, { isEmpty: false, start: 2, end: 2 + blob.length }, 'markdown', () => true, false, 'kebab-case');
+    await result.runPreferred();
+    assert.equal(result.stylePicks(), 0);
+    assert.deepEqual(result.previewed, [`A {"user-id":"keep_case"}\nB ${blob}`]);
+    assert.deepEqual(result.applied, [[[3, 12, '"user-id"']]]);
+    assert.deepEqual(result.errors, []);
+});
+
+test('the preferred JSON command preserves collision and cancellation safeguards', async () => {
+    const selection = { isEmpty: true };
+    const conflict = setup('{"user_id":1,"user-id":2}', selection, 'json', () => true, false, 'kebab-case');
+    const cancel = setup('{"user_id":1}', selection, 'json', () => false, false, 'kebab-case');
+    await conflict.runPreferred();
+    await cancel.runPreferred();
+    assert.match(conflict.errors[0], /Key conflict at \$/);
+    assert.deepEqual(conflict.previewed, []);
+    assert.deepEqual(conflict.applied, []);
+    assert.deepEqual(cancel.previewed, ['{"user-id":1}']);
+    assert.deepEqual(cancel.applied, []);
+});
+
+test('invalid preferred JSON style does not select a fallback or open review', async () => {
+    const result = setup('{"user_id":1}', { isEmpty: true }, 'json', () => true, false, 'unknown');
+    await result.runPreferred();
+    assert.equal(result.stylePicks(), 0);
+    assert.match(result.errors[0], /supported Preferred JSON Key Case/);
+    assert.deepEqual(result.previewed, []);
     assert.deepEqual(result.applied, []);
 });

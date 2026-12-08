@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Convert JSON and JSONC keys to a workspace preference and go directly to diff review. The JSON key style is independent of the symbol rename style.
+
 - Add `CONSTANT_CASE` and `kebab-case` for text and JSON keys. `CONSTANT_CASE` is also available for JS/TS symbol renames and as a preferred rename style.
 
 - Rename JavaScript and TypeScript symbols to the preferred project style and go straight to diff review.
