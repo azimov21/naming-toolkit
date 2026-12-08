@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `CONSTANT_CASE` and `kebab-case` for text and JSON keys. `CONSTANT_CASE` is also available for JS/TS symbol renames and as a preferred rename style.
+
 - Rename JavaScript and TypeScript symbols to the preferred project style and go straight to diff review.
 
 - Convert the nearest enclosing JSON or JSONC object at the cursor, with a choice between immediate keys and nested objects.

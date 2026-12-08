@@ -26,7 +26,7 @@ The style picker previews the first target in document order. It retains the ori
 - Whitespace, underscores, and hyphens separate words. Empty segments are discarded.
 - Unicode lowercase letters and decimal digits can end a word before an uppercase or titlecase letter. Digits otherwise stay attached to their word, as in `version2Id` → `version2_id`.
 - A run of uppercase letters stays together until the next capitalized word, as in `HTTPServer` → `http_server`. Combining marks stay with their letters. Remaining punctuation stays within its segment.
-- `snake_case` lowercases the words and joins them with underscores. `camelCase` lowercases the first word and capitalizes subsequent words. `PascalCase` capitalizes every word. Capitalizing a word also lowercases its remaining characters.
+- `snake_case` lowercases words and joins them with underscores. `CONSTANT_CASE` uppercases words and joins them with underscores. `kebab-case` lowercases words and joins them with hyphens. `camelCase` lowercases the first word and capitalizes subsequent words. `PascalCase` capitalizes every word. Capitalizing a word also lowercases its remaining characters.
 - A selection made entirely of separators produces an empty replacement. Select the intended identifier or phrase before converting.
 
 ## Test and package

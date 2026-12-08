@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { toSnakeCase, toCamelCase, toPascalCase } = require('../src/core/case-conversion');
+const { toSnakeCase, toCamelCase, toPascalCase, toConstantCase, toKebabCase } = require('../src/core/case-conversion');
 
 const examples = [
     ['hello world', ['hello_world', 'helloWorld', 'HelloWorld']],
@@ -24,3 +24,13 @@ for (const [input, expected] of examples) {
         assert.deepEqual([toSnakeCase(input), toCamelCase(input), toPascalCase(input)], expected);
     });
 }
+
+test('converts initialisms, digits, mixed separators, and Unicode to the additional styles', () => {
+    const input = '  HTTPServer2Id_имя-Пользователя  ';
+    assert.equal(toConstantCase(input), 'HTTP_SERVER2_ID_ИМЯ_ПОЛЬЗОВАТЕЛЯ');
+    assert.equal(toKebabCase(input), 'http-server2-id-имя-пользователя');
+    assert.equal(toConstantCase('HTTP_SERVER2_ID'), 'HTTP_SERVER2_ID');
+    assert.equal(toKebabCase('http-server2-id'), 'http-server2-id');
+    assert.equal(toConstantCase(' _- '), '');
+    assert.equal(toKebabCase(' _- '), '');
+});
